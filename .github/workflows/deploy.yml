@@ -24,6 +24,7 @@ jobs:
       - name: Install, build, and upload site
         uses: withastro/action@v6
         with:
+          path: ./web
           node-version: 22
         env:
           PUBLIC_SANITY_PROJECT_ID: ${{ secrets.PUBLIC_SANITY_PROJECT_ID }}
