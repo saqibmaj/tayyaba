@@ -1,0 +1,23 @@
+{
+  "name": "tayyaba-majeed-portfolio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "check": "astro check",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/preact": "^4.1.1",
+    "@astrojs/sitemap": "^3.6.0",
+    "@sanity/client": "^7.11.2",
+    "@sanity/image-url": "^2.0.3",
+    "astro": "^5.13.5",
+    "preact": "^10.27.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "typescript": "^5.9.2"
+  }
+}

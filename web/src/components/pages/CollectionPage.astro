@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import ArtworkCollage from '../artwork/ArtworkCollage.astro'
+import type {Collection, SiteSettings} from '../../lib/sanity/types'
+interface Props { collection?: Collection | undefined; fallbackTitle: string; settings: SiteSettings; description: string }
+const {collection, fallbackTitle, settings, description} = Astro.props
+const title = collection?.title || fallbackTitle
+---
+<BaseLayout title={`${title} — ${settings.artistName || 'Tayyaba Majeed'}`} description={collection?.seo?.metaDescription || collection?.shortDescription || description} seo={collection?.seo} settings={settings}>
+  <header class="collection-header container">
+    <p class="eyebrow">Selected work</p>
+    <h1 class="page-title">{title}</h1>
+    {collection?.shortDescription && <p class="intro">{collection.shortDescription}</p>}
+  </header>
+  <section class="collection-body container" aria-label={`${title} artwork`}><ArtworkCollage artworks={collection?.artworks || []} /></section>
+</BaseLayout>
+<style>
+  .collection-header { padding-block: var(--space-5) var(--space-4); }
+  .collection-header .page-title { max-width: 12ch; margin-top: .65rem; }
+  .intro { max-width: 44rem; margin: 2rem 0 0 auto; color: var(--ink-soft); font-family: var(--serif); font-size: clamp(1.15rem, 2vw, 1.5rem); }
+  .collection-body { padding-bottom: var(--space-5); }
+</style>

@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import {getSettings} from '../lib/content'
+const settings = await getSettings()
+---
+<BaseLayout title={`Page not found — ${settings.artistName || 'Tayyaba Majeed'}`} description="The requested page could not be found." settings={settings}>
+  <section class="not-found container"><p class="eyebrow">404</p><h1 class="page-title">This page is not in the collection.</h1><a class="text-link" href="/">Return home</a></section>
+</BaseLayout>
+<style>.not-found { min-height: 65vh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-block: var(--space-5); }.not-found h1 { max-width: 10ch; margin: .75rem 0 2rem; }</style>

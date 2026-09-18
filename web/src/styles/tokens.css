@@ -1,0 +1,20 @@
+:root {
+  --paper: #f4f0e7;
+  --paper-deep: #ebe4d6;
+  --ink: #2c241e;
+  --ink-soft: #665b51;
+  --olive: #777044;
+  --gold: #ad8d52;
+  --gold-light: #cdbb8a;
+  --burgundy: #6f222b;
+  --rule: rgba(80, 65, 49, 0.22);
+  --serif: Iowan Old Style, Baskerville, "Times New Roman", serif;
+  --sans: Inter, "Helvetica Neue", Arial, sans-serif;
+  --max: 92rem;
+  --gutter: clamp(1.25rem, 4vw, 4.5rem);
+  --space-1: clamp(0.6rem, 1vw, 0.9rem);
+  --space-2: clamp(1rem, 1.5vw, 1.5rem);
+  --space-3: clamp(1.75rem, 3vw, 3rem);
+  --space-4: clamp(3rem, 6vw, 6rem);
+  --space-5: clamp(5rem, 10vw, 10rem);
+}

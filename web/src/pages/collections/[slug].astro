@@ -1,0 +1,17 @@
+---
+import CollectionPage from '../../components/pages/CollectionPage.astro'
+import {safeFetch} from '../../lib/sanity/client'
+import {collectionBySlugQuery} from '../../lib/sanity/queries'
+import {getCollections, getSettings} from '../../lib/content'
+import type {Collection} from '../../lib/sanity/types'
+
+export async function getStaticPaths() {
+  const collections = await getCollections()
+  return collections.filter((item) => !['paintings','sketches','sketches-and-digital-art'].includes(item.slug)).map((collection) => ({params: {slug: collection.slug}}))
+}
+
+const {slug = ''} = Astro.params
+const [settings, collection] = await Promise.all([getSettings(), safeFetch<Collection | null>(collectionBySlugQuery, {slug}, null)])
+if (!collection) return Astro.redirect('/404')
+---
+<CollectionPage collection={collection} fallbackTitle="Collection" settings={settings} description={`${collection.title} by Tayyaba Majeed.`} />

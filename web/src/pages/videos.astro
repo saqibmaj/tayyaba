@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import {getSettings, getVideos} from '../lib/content'
+import {imageSrcSet, imageUrl} from '../lib/sanity/image'
+const [settings, videos] = await Promise.all([getSettings(), getVideos()])
+---
+<BaseLayout title={`Videos — ${settings.artistName || 'Tayyaba Majeed'}`} description="Films and studio videos by Tayyaba Majeed." settings={settings}>
+  <header class="page-head container"><p class="eyebrow">Moving image</p><h1 class="page-title">Videos</h1></header>
+  <section class="video-list container" aria-label="Videos">
+    {videos.length ? videos.map((video) => {
+      const poster = imageUrl(video.poster, 1200)
+      return <article class="video-item">
+        <div class="video-media" data-video-url={video.embedUrl}>
+          {poster ? <img src={poster} srcset={imageSrcSet(video.poster)} sizes="(max-width: 800px) 92vw, 60vw" alt={video.poster?.alt || ''} loading="lazy" /> : <div class="video-placeholder" aria-hidden="true"></div>}
+          {video.embedUrl ? <button class="play" type="button" aria-label={`Play ${video.title}`}>Play video</button> : video.videoUrl && <a class="play" href={video.videoUrl} rel="noopener" target="_blank">Watch video</a>}
+        </div>
+        <div><h2>{video.title}</h2>{video.description && <p>{video.description}</p>}<p class="video-meta">{[video.duration, video.year].filter(Boolean).join(' · ')}</p></div>
+      </article>
+    }) : <div class="empty-state"><p>No videos have been published yet.</p></div>}
+  </section>
+  <script>
+    document.querySelectorAll<HTMLElement>('[data-video-url]').forEach((media) => {
+      const button = media.querySelector<HTMLButtonElement>('button.play')
+      button?.addEventListener('click', () => {
+        const url = media.dataset.videoUrl
+        if (!url) return
+        const iframe = document.createElement('iframe')
+        iframe.src = url
+        iframe.title = button.getAttribute('aria-label') || 'Video player'
+        iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture'
+        iframe.allowFullscreen = true
+        iframe.loading = 'lazy'
+        media.replaceChildren(iframe)
+      })
+    })
+  </script>
+</BaseLayout>
+<style>
+  .page-head { padding-block: var(--space-5); }
+  .page-head .page-title { margin-top: .6rem; }
+  .video-list { padding-bottom: var(--space-5); }
+  .video-item { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(16rem, .6fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; padding-block: var(--space-4); border-top: 1px solid var(--rule); }
+  .video-item:nth-child(even) .video-media { order: 2; }
+  .video-media { position: relative; min-height: 22rem; display: grid; place-items: center; background: var(--paper-deep); border: 1px solid var(--gold); }
+  .video-media img { width: 100%; height: auto; display: block; }
+  .video-media :global(iframe) { width: 100%; aspect-ratio: 16 / 9; border: 0; }
+  .video-placeholder { width: 100%; aspect-ratio: 16/9; }
+  .play { position: absolute; min-height: 2.75rem; padding: .7rem 1rem; border: 1px solid var(--paper); background: rgba(44,36,30,.9); color: var(--paper); cursor: pointer; text-decoration: none; }
+  h2 { margin: 0; font-family: var(--serif); font-size: clamp(2.2rem, 4vw, 4rem); font-weight: 400; line-height: 1; }
+  .video-item p { color: var(--ink-soft); }
+  .video-meta { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; }
+  @media (max-width: 48rem) { .video-item { grid-template-columns: 1fr; } .video-item:nth-child(even) .video-media { order: 0; } .video-media { min-height: 15rem; } }
+</style>

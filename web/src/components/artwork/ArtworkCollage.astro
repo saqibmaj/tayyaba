@@ -1,0 +1,58 @@
+---
+import ArtworkLightbox from './ArtworkLightbox'
+import {imageDimensions, imageSrcSet, imageUrl} from '../../lib/sanity/image'
+import {formatDimensions} from '../../lib/formatters'
+import type {Artwork} from '../../lib/sanity/types'
+interface Props { artworks: Artwork[] }
+const {artworks} = Astro.props
+---
+{artworks.length ? <>
+  <div class="collage">
+    {artworks.map((artwork, index) => {
+      const src = imageUrl(artwork.primaryImage, 1000)
+      const size = imageDimensions(artwork.primaryImage)
+      const dimensions = formatDimensions(artwork.dimensions)
+      return <article class="artwork-card">
+        <button class="artwork-open" type="button" data-artwork-index={index} aria-label={`Enlarge ${artwork.title}`}>
+          {src ? <img src={src} srcset={imageSrcSet(artwork.primaryImage)} sizes="(max-width: 600px) 92vw, (max-width: 1000px) 45vw, 30vw" width={size?.width} height={size?.height} alt={artwork.primaryImage?.alt || artwork.title} loading="lazy" /> : <span class="image-missing">Image unavailable</span>}
+        </button>
+        <div class="card-meta">
+          <h2>{artwork.title}</h2>
+          <p>{[artwork.medium, dimensions, artwork.year].filter(Boolean).join(' · ')}</p>
+        </div>
+      </article>
+    })}
+  </div>
+  <ArtworkLightbox artworks={artworks} client:load />
+  <script>
+    document.querySelectorAll<HTMLElement>('[data-artwork-index]').forEach((button) => button.addEventListener('click', () => {
+      document.dispatchEvent(new CustomEvent('open-artwork', {detail: Number(button.dataset.artworkIndex)}))
+    }))
+  </script>
+</> : <div class="empty-state"><p>No artwork has been published in this collection yet.</p></div>}
+<style>
+  .collage { columns: 3 18rem; column-gap: clamp(1rem, 2.2vw, 2rem); }
+  .artwork-card { break-inside: avoid; margin: 0 0 clamp(1.5rem, 3vw, 3rem); display: inline-block; width: 100%; }
+  .artwork-open { width: 100%; min-height: 10rem; display: block; padding: 0; overflow: hidden; border: 1px solid var(--gold); background: var(--paper-deep); cursor: zoom-in; }
+  .artwork-open img { display: block; width: 100%; height: auto; transition: transform 260ms ease; }
+  .artwork-open:hover img, .artwork-open:focus-visible img { transform: scale(1.012); }
+  .image-missing { min-height: 16rem; display: grid; place-items: center; color: var(--ink-soft); }
+  .card-meta { padding-top: 0.8rem; }
+  .card-meta h2 { margin: 0; font-family: var(--serif); font-size: 1.2rem; font-weight: 400; }
+  .card-meta p { margin: 0.2rem 0 0; color: var(--ink-soft); font-size: 0.82rem; }
+  :global(.lightbox) { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(25, 20, 17, 0.97); color: #fff; }
+  :global(.lightbox::backdrop) { background: rgba(25, 20, 17, 0.9); }
+  :global(.lightbox-shell) { position: relative; width: 100%; height: 100%; display: grid; place-items: center; padding: clamp(4rem, 8vw, 6rem) clamp(1rem, 5vw, 5rem); }
+  :global(.lightbox-toolbar) { position: absolute; z-index: 2; top: 1rem; right: 1rem; display: flex; gap: 0.5rem; }
+  :global(.lightbox button) { min-width: 2.75rem; min-height: 2.75rem; padding: 0.5rem 0.8rem; border: 1px solid rgba(255,255,255,.5); background: #201a16; color: #fff; cursor: pointer; }
+  :global(.lightbox-art) { width: 100%; height: 100%; display: grid; place-items: center; }
+  :global(.lightbox-art img) { max-width: 100%; max-height: calc(100dvh - 8rem); width: auto; height: auto; object-fit: contain; }
+  :global(.lightbox-details) { position: absolute; left: clamp(1rem, 5vw, 5rem); bottom: clamp(1rem, 4vw, 3rem); max-width: min(30rem, calc(100% - 2rem)); padding: 1rem 1.25rem; background: rgba(25,20,17,.88); opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+  :global(.lightbox:hover .lightbox-details), :global(.lightbox:focus-within .lightbox-details), :global(.lightbox-details.is-visible) { opacity: 1; }
+  :global(.lightbox-details h2) { margin: 0 0 .45rem; font-family: var(--serif); font-size: clamp(1.5rem, 3vw, 2.4rem); font-weight: 400; }
+  :global(.lightbox-details dl) { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: .15rem .8rem; font-size: .85rem; }
+  :global(.lightbox-details dt) { color: #d7c99e; }
+  :global(.lightbox-details dd) { margin: 0; }
+  :global(.lightbox-nav) { position: absolute; right: clamp(1rem, 5vw, 5rem); bottom: clamp(1rem, 4vw, 3rem); display: flex; align-items: center; gap: .8rem; }
+  @media (max-width: 38rem) { .collage { columns: 1; } :global(.lightbox-details) { right: 1rem; bottom: 4.5rem; } :global(.lightbox-nav) { right: 1rem; bottom: .75rem; } }
+</style>
