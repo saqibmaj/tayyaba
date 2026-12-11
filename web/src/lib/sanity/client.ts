@@ -1,21 +1,26 @@
 import {createClient} from '@sanity/client'
 
-const projectId = import.meta.env.PUBLIC_SANITY_PROJECT_ID
-const dataset = import.meta.env.PUBLIC_SANITY_DATASET
-const apiVersion = import.meta.env.PUBLIC_SANITY_API_VERSION || '2026-09-18'
+const projectId = import.meta.env.PUBLIC_SANITY_PROJECT_ID?.trim()
+const dataset = import.meta.env.PUBLIC_SANITY_DATASET?.trim()
+const apiVersion = import.meta.env.PUBLIC_SANITY_API_VERSION?.trim() || '2026-09-18'
 
-export const sanityConfigured = Boolean(projectId && dataset)
+if (!projectId || !dataset) {
+  throw new Error('[Sanity] Set PUBLIC_SANITY_PROJECT_ID and PUBLIC_SANITY_DATASET in web/.env or the build environment. See web/.env.example.')
+}
 
-export const sanity = sanityConfigured
-  ? createClient({projectId: projectId!, dataset: dataset!, apiVersion, useCdn: true, perspective: 'published'})
-  : null
+export const sanity = createClient({
+  projectId,
+  dataset,
+  apiVersion,
+  useCdn: false,
+  perspective: 'published',
+})
 
-export async function safeFetch<T>(query: string, params: Record<string, unknown> = {}, fallback: T): Promise<T> {
-  if (!sanity) return fallback
+export async function fetchPublished<T>(query: string, params: Record<string, unknown> = {}): Promise<T> {
   try {
     return await sanity.fetch<T>(query, params)
-  } catch (error) {
-    console.warn('[Sanity] Published content could not be loaded; rendering the safe fallback.', error instanceof Error ? error.message : error)
-    return fallback
+  } catch (cause) {
+    const detail = cause instanceof Error ? cause.message : String(cause)
+    throw new Error(`[Sanity] Unable to fetch published content from ${projectId}/${dataset}: ${detail}`, {cause})
   }
 }

@@ -2,7 +2,7 @@ import {defineConfig} from 'astro/config'
 import preact from '@astrojs/preact'
 import sitemap from '@astrojs/sitemap'
 
-const site = process.env.PUBLIC_SITE_URL || 'http://localhost:4321'
+const site = process.env.PUBLIC_SITE_URL || 'https://tayyaba.ca'
 
 export default defineConfig({
   site,
