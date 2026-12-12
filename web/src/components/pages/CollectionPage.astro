@@ -1,18 +1,24 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import ArtworkCollage from '../artwork/ArtworkCollage.astro'
+import VideoList from '../video/VideoList.astro'
 import type {Collection, SiteSettings} from '../../lib/sanity/types'
-interface Props { collection?: Collection | undefined; fallbackTitle: string; settings: SiteSettings; description: string }
-const {collection, fallbackTitle, settings, description} = Astro.props
-const title = collection?.title || fallbackTitle
+
+interface Props { collection: Collection; settings: SiteSettings }
+const {collection, settings} = Astro.props
+const {title, shortDescription, seo, artworks, videos} = collection
+const artistName = settings.artistName || 'Tayyaba Majeed'
 ---
-<BaseLayout title={`${title} — ${settings.artistName || 'Tayyaba Majeed'}`} description={collection?.seo?.metaDescription || collection?.shortDescription || description} seo={collection?.seo} settings={settings}>
+<BaseLayout title={`${title} — ${artistName}`} description={shortDescription || `${title} by ${artistName}.`} seo={seo} settings={settings}>
   <header class="collection-header container">
-    <p class="eyebrow">Selected work</p>
     <h1 class="page-title">{title}</h1>
-    {collection?.shortDescription && <p class="intro">{collection.shortDescription}</p>}
+    {shortDescription && <p class="intro">{shortDescription}</p>}
   </header>
-  <section class="collection-body container" aria-label={`${title} artwork`}><ArtworkCollage artworks={collection?.artworks || []} /></section>
+  <div class="collection-body container">
+    {artworks.length > 0 && <section aria-label="Artwork"><ArtworkCollage artworks={artworks} /></section>}
+    {videos.length > 0 && <VideoList videos={videos} />}
+    {!artworks.length && !videos.length && <p class="empty-state">No work has been published in this collection yet.</p>}
+  </div>
 </BaseLayout>
 <style>
   .collection-header { padding-block: var(--space-5) var(--space-4); }

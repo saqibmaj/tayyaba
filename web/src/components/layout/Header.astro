@@ -1,25 +1,20 @@
 ---
-interface Props { pathname: string; artistName?: string | undefined }
-const {pathname, artistName = 'Tayyaba Majeed'} = Astro.props
-const links = [
-  {href: '/paintings', label: 'Paintings'},
-  {href: '/sketches', label: 'Sketches'},
-  {href: '/videos', label: 'Videos'},
-  {href: '/about', label: 'About'},
-]
+import SiteLogo from './SiteLogo.astro'
+import {navigation} from '../../lib/routes'
+import type {SiteSettings} from '../../lib/sanity/types'
+
+interface Props { pathname: string; settings: SiteSettings }
+const {pathname, settings} = Astro.props
 const active = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
 ---
 <header class="site-header">
   <div class="header-inner container">
-    <a class="brand" href="/" aria-label={`${artistName}, home`}>
-      <img src="/images/tayyaba.svg" alt="" width="1080" height="1080" />
-      <span class="brand-name">{artistName}</span>
-    </a>
+    <SiteLogo settings={settings} />
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
       <span>Menu</span><i aria-hidden="true"></i>
     </button>
     <nav id="primary-nav" aria-label="Primary navigation">
-      {links.map((link) => <a href={link.href} aria-current={active(link.href) ? 'page' : undefined}>{link.label}</a>)}
+      {navigation.map((link) => <a href={link.href} aria-current={active(link.href) ? 'page' : undefined}>{link.label}</a>)}
     </nav>
   </div>
 </header>
@@ -40,10 +35,7 @@ const active = (href: string) => pathname === href || pathname.startsWith(`${hre
 </script>
 <style>
   .site-header { position: relative; z-index: 30; border-bottom: 1px solid var(--rule); background: color-mix(in srgb, var(--paper) 94%, transparent); }
-  .header-inner { min-height: 7rem; display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
-  .brand { display: flex; align-items: center; gap: 1.1rem; text-decoration: none; }
-  .brand img { width: 4.5rem; height: auto; flex: none; }
-  .brand-name { padding-left: 1.1rem; border-left: 1px solid var(--ink-soft); font-size: 0.78rem; letter-spacing: 0.22em; text-transform: uppercase; white-space: nowrap; }
+  .header-inner { --logo-size: 8.5rem; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
   nav { display: flex; align-items: center; gap: clamp(1.5rem, 3.4vw, 4rem); }
   nav a { padding-block: 0.75rem; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.17em; text-transform: uppercase; text-decoration: none; border-bottom: 1px solid transparent; }
   nav a[aria-current="page"] { border-color: var(--burgundy); }
@@ -51,9 +43,7 @@ const active = (href: string) => pathname === href || pathname.startsWith(`${hre
   .menu-toggle i, .menu-toggle i::before { display: block; width: 1.5rem; height: 1px; background: currentColor; content: ''; transition: transform 180ms ease; }
   .menu-toggle i::before { transform: translateY(0.45rem); }
   @media (max-width: 48rem) {
-    .header-inner { min-height: 5.5rem; }
-    .brand img { width: 3.5rem; height: auto; }
-    .brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .header-inner { --logo-size: 7rem; }
     .menu-toggle { display: flex; align-items: center; gap: 0.65rem; }
     nav { position: absolute; inset: 100% 0 auto; display: none; padding: 1.25rem var(--gutter) 2rem; flex-direction: column; align-items: stretch; gap: 0; background: var(--paper); border-bottom: 1px solid var(--rule); }
     nav[data-open] { display: flex; }

@@ -1,17 +1,23 @@
 ---
 import CollectionPage from '../../components/pages/CollectionPage.astro'
+import NotFound from '../404.astro'
 import {fetchPublished} from '../../lib/sanity/client'
-import {collectionBySlugQuery} from '../../lib/sanity/queries'
-import {getCollections, getSettings} from '../../lib/content'
+import {collectionBySlugQuery, collectionSlugsQuery} from '../../lib/sanity/queries'
+import {getSettings} from '../../lib/content'
+import {galleryRedirects} from '../../lib/routes'
 import type {Collection} from '../../lib/sanity/types'
 
 export async function getStaticPaths() {
-  const collections = await getCollections()
-  return collections.filter((item) => !['paintings','sketches','sketches-and-digital-art'].includes(item.slug)).map((collection) => ({params: {slug: collection.slug}}))
+  const slugs = await fetchPublished<string[]>(collectionSlugsQuery)
+  return [...new Set(slugs)]
+    .filter((slug) => !galleryRedirects.includes(`/collections/${slug}`))
+    .map((slug) => ({params: {slug}}))
 }
 
 const {slug = ''} = Astro.params
-const [settings, collection] = await Promise.all([getSettings(), fetchPublished<Collection | null>(collectionBySlugQuery, {slug})])
-if (!collection) return Astro.redirect('/404')
+const collection = await fetchPublished<Collection | null>(collectionBySlugQuery, {slug})
+if (!collection) Astro.response.status = 404
 ---
-<CollectionPage collection={collection} fallbackTitle="Collection" settings={settings} description={`${collection.title} by Tayyaba Majeed.`} />
+{collection
+  ? <CollectionPage collection={collection} settings={await getSettings()} />
+  : <NotFound />}

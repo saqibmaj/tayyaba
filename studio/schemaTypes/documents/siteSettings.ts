@@ -5,7 +5,8 @@ export const siteSettings = defineType({
   fields: [
     defineField({name: 'siteTitle', type: 'string', group: 'identity', validation: (Rule) => Rule.required()}),
     defineField({name: 'artistName', type: 'string', group: 'identity', validation: (Rule) => Rule.required()}),
-    defineField({name: 'logo', type: 'imageWithAlt', group: 'identity', description: 'Upload the finalized transparent or SVG-compatible logo when available.'}),
+    defineField({name: 'logo', type: 'imageWithAlt', group: 'identity', description: 'Logo displayed in the navigation as a link to the home page.'}),
+    defineField({name: 'favicon', type: 'file', group: 'identity', options: {accept: '.ico'}, description: 'ICO file displayed in the browser tab.'}),
     defineField({name: 'contactEmail', type: 'email', group: 'contact'}),
     defineField({name: 'contactPhone', type: 'string', group: 'contact'}),
     defineField({name: 'location', title: 'Location text', type: 'string', group: 'contact'}),

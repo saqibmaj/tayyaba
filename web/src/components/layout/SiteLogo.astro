@@ -1,0 +1,21 @@
+---
+import type {SiteSettings} from '../../lib/sanity/types'
+
+interface Props { settings: SiteSettings }
+const {settings} = Astro.props
+const artistName = settings.artistName || 'Tayyaba Majeed'
+const logo = settings.logo?.asset
+const dimensions = logo?.metadata?.dimensions
+---
+<a class="brand" href="/" aria-label={`${artistName}, home`}>
+  <img
+    src={logo?.url || '/images/Art_by_Tayyaba.svg'}
+    alt=""
+    width={dimensions?.width ?? 1254}
+    height={dimensions?.height ?? 1254}
+  />
+</a>
+<style>
+  .brand { display: block; flex: none; }
+  img { display: block; width: var(--logo-size); height: var(--logo-size); object-fit: contain; }
+</style>

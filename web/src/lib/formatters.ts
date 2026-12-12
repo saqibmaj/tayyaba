@@ -7,10 +7,3 @@ export function formatDimensions(value?: Dimensions): string | undefined {
   if (width == null || height == null || !unit) return undefined
   return [width, height, depth].filter((part): part is number => part != null).join(' × ') + ` ${unit}`
 }
-
-export function collectionPath(slug: string) {
-  if (slug === 'paintings') return '/paintings'
-  if (slug === 'sketches' || slug === 'sketches-and-digital-art') return '/sketches'
-  if (slug === 'videos') return '/videos'
-  return `/collections/${slug}`
-}

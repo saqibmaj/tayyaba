@@ -1,25 +1,58 @@
 ---
+import ContactLinks from './ContactLinks.astro'
+import {navigation} from '../../lib/routes'
 import type {SiteSettings} from '../../lib/sanity/types'
 interface Props { settings: SiteSettings }
 const {settings} = Astro.props
+const artistName = settings.artistName || 'Tayyaba Majeed'
 const year = new Date().getFullYear()
 ---
 <footer>
-  <div class="footer-grid container">
-    <div><p class="footer-brand">{settings.artistName || 'Tayyaba Majeed'}</p><p>© {year}</p></div>
-    <nav aria-label="Footer navigation"><a href="/paintings">Paintings</a><a href="/sketches">Sketches</a><a href="/videos">Videos</a><a href="/about">About</a></nav>
-    {(settings.contactEmail || settings.socialLinks?.length) && <div class="contact">
-      {settings.contactEmail && <a href={`mailto:${settings.contactEmail}`}>{settings.contactEmail}</a>}
-      {settings.socialLinks?.map((item) => <a href={item.url} rel="me noopener" target="_blank">{item.label || item.platform}</a>)}
-    </div>}
+  <div class="container">
+    <div class="footer-row footer-top">
+      <div class="footer-brand">
+        <a class="footer-name" href="/" aria-label={`${artistName}, home`}>{artistName}</a>
+        <p>Painter &amp; Visual Artist</p>
+      </div>
+      <ContactLinks settings={settings} iconsOnly />
+    </div>
+    <div class="footer-row footer-bottom">
+      <p>© {year}</p>
+      <nav aria-label="Footer navigation">{navigation.map(({href, label}) => <a href={href}>{label}</a>)}</nav>
+    </div>
   </div>
 </footer>
 <style>
-  footer { padding-block: var(--space-4); border-top: 1px solid var(--rule); }
-  .footer-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--space-3); color: var(--ink-soft); font-size: 0.85rem; }
-  .footer-brand { margin: 0 0 0.35rem; color: var(--ink); font-family: var(--serif); font-size: 1.5rem; }
+  footer {
+    --footer-rule: color-mix(in srgb, var(--paper) 24%, transparent);
+    --contact-icon-color: var(--paper);
+    --contact-icon-hover-color: var(--paper-deep);
+    border-top: 1px solid var(--footer-rule);
+    background-color: var(--burgundy);
+    color: var(--paper);
+    font-size: 0.85rem;
+  }
+  footer :global(a:focus-visible) { outline-color: var(--paper); }
+  footer :global(a:hover) { text-decoration-color: currentColor; }
+  .footer-row { display: flex; align-items: center; justify-content: space-between; gap: 0.65rem var(--space-2); }
+  .footer-top { padding-block: 0.75rem; }
+  .footer-bottom { border-top: 1px solid var(--footer-rule); padding-block: 0.25rem; }
+  .footer-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
+    min-width: 0;
+    font-family: var(--serif);
+    font-size: clamp(1rem, 2vw, 1.125rem);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+  .footer-name { font-size: clamp(1.375rem, 2.5vw, 1.625rem); letter-spacing: -.025em; text-decoration: none; }
+  .footer-name:hover { text-decoration: underline; }
   p { margin: 0; }
-  nav, .contact { display: flex; flex-direction: column; align-items: flex-start; gap: 0.55rem; }
-  a { text-decoration: none; }
-  @media (max-width: 42rem) { .footer-grid { grid-template-columns: 1fr 1fr; } .contact { grid-column: 1 / -1; } }
+  .footer-bottom > p { white-space: nowrap; }
+  nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 var(--space-2); }
+  nav a { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: none; }
+  nav a:hover { text-decoration: underline; }
 </style>

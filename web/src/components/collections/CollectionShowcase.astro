@@ -1,41 +1,109 @@
 ---
 import LayeredGallery from './LayeredGallery'
-import {collectionPath} from '../../lib/formatters'
 import type {Collection} from '../../lib/sanity/types'
-interface Props { collection: Collection; index: number }
-const {collection, index} = Astro.props
+
+interface Props { collection: Collection }
+const {collection} = Astro.props
 ---
-<section class:list={['showcase', {'is-reversed': index % 2 === 1}]} aria-labelledby={`collection-${collection.slug}`}>
-  <div class="showcase-visual"><LayeredGallery artworks={collection.artworks || []} collectionName={collection.title} client:visible /></div>
-  <div class="showcase-copy">
-    <p class="eyebrow">Collection {String(index + 1).padStart(2, '0')}</p>
-    <h2 id={`collection-${collection.slug}`}>{collection.title}</h2>
-    {collection.shortDescription && <p>{collection.shortDescription}</p>}
-    <a class="text-link" href={collectionPath(collection.slug)}>View collection</a>
-  </div>
-</section>
+<div class="showcase">
+  <LayeredGallery artworks={collection.artworks} collectionName={collection.title} client:visible />
+</div>
 <style>
-  .showcase { min-height: 42rem; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(18rem, .75fr); align-items: center; gap: clamp(3rem, 8vw, 9rem); padding-block: var(--space-5); border-top: 1px solid var(--rule); }
-  .showcase.is-reversed { grid-template-columns: minmax(18rem, .75fr) minmax(0, 1.25fr); }
-  .is-reversed .showcase-visual { order: 2; }
-  .showcase-copy { max-width: 31rem; }
-  h2 { margin: .6rem 0 1.25rem; font-family: var(--serif); font-size: clamp(3rem, 6vw, 6.5rem); font-weight: 400; line-height: .95; letter-spacing: -.04em; }
-  .showcase-copy > p:not(.eyebrow) { color: var(--ink-soft); max-width: 36ch; }
-  .text-link { margin-top: 1.5rem; }
-  :global(.layered-gallery) { width: 100%; }
-  :global(.layered-stage) { position: relative; min-height: clamp(25rem, 48vw, 42rem); }
-  :global(.layered-item) { position: absolute; top: 50%; left: 50%; width: min(58%, 28rem); max-height: 38rem; padding: .45rem; border: 1px solid var(--gold); background: #b79a61; box-shadow: 0 8px 22px rgba(54,42,29,.12); transform: translate(-50%, -50%); cursor: pointer; transition: transform 300ms ease, opacity 300ms ease; }
-  :global(.layered-item img) { display: block; width: 100%; max-height: 36rem; object-fit: contain; background: var(--paper-deep); }
-  :global(.layered-item span) { min-height: 24rem; display: grid; place-items: center; background: var(--paper-deep); color: var(--ink-soft); }
-  :global(.layered-item.position-0) { z-index: 5; }
-  :global(.layered-item.position-1) { z-index: 4; transform: translate(-15%, -48%) rotate(2deg) scale(.82); }
-  :global(.layered-item.position-2) { z-index: 3; transform: translate(-93%, -54%) rotate(-3deg) scale(.76); }
-  :global(.layered-item.position-3), :global(.layered-item.position-4) { z-index: 2; opacity: .55; transform: translate(-48%, -50%) scale(.72); }
-  :global(.gallery-controls) { min-height: 3rem; display: flex; justify-content: center; align-items: center; gap: 1rem; }
-  :global(.gallery-controls button) { width: 2.75rem; height: 2.75rem; border: 1px solid var(--rule); background: transparent; cursor: pointer; }
-  :global(.gallery-controls p) { margin: 0; min-width: 12rem; text-align: center; font-family: var(--serif); }
-  :global(.gallery-controls span) { margin-left: .6rem; color: var(--ink-soft); font: .75rem var(--sans); }
-  :global(.gallery-empty) { min-height: 24rem; display: grid; place-items: center; padding: 2rem; text-align: center; border: 1px solid var(--gold); color: var(--ink-soft); }
-  @media (max-width: 52rem) { .showcase, .showcase.is-reversed { min-height: auto; grid-template-columns: 1fr; gap: 2.5rem; } .is-reversed .showcase-visual { order: 0; } .showcase-copy { max-width: none; } }
-  @media (max-width: 36rem) { :global(.layered-stage) { min-height: 24rem; overflow: clip; } :global(.layered-item) { width: 78%; } :global(.layered-item.position-1) { transform: translate(-28%, -50%) scale(.72); } :global(.layered-item.position-2) { transform: translate(-78%, -50%) scale(.72); } }
+  .showcase {
+    --stage-height: clamp(21.25rem, 38vw, 30.25rem);
+    --frame-width: min(65%, 24.75rem);
+    width: 100%;
+  }
+  .showcase :global(.layered-stage) {
+    position: relative;
+    height: var(--stage-height);
+  }
+  .showcase :global(.layered-item) {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max-content;
+    max-width: var(--frame-width);
+    padding: clamp(.3rem, .65vw, .45rem);
+    border: 1px solid var(--gold);
+    background: #b79a61;
+    box-shadow: 0 8px 22px rgba(54, 42, 29, .12);
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    transition: transform 300ms ease, opacity 300ms ease;
+  }
+  .showcase :global(.layered-item img) {
+    display: block;
+    max-height: calc(var(--stage-height) - 2.25rem);
+    object-fit: contain;
+    background: var(--paper-deep);
+  }
+  .showcase :global(.layered-item span) {
+    display: grid;
+    place-items: center;
+    width: 12rem;
+    max-width: 100%;
+    min-height: 12rem;
+    background: var(--paper-deep);
+    color: var(--ink-soft);
+  }
+  .showcase :global(.layered-item.position-0) { z-index: 5; }
+  .showcase :global(.layered-item.position-1) { z-index: 4; transform: translate(-18%, -49%) rotate(3deg) scale(.84); }
+  .showcase :global(.layered-item.position-2) { z-index: 3; transform: translate(-87%, -51%) rotate(-4deg) scale(.8); }
+  .showcase :global(.layered-item.position-3),
+  .showcase :global(.layered-item.position-4) { z-index: 2; opacity: .55; transform: translate(-50%, -50%) scale(.72); }
+  .showcase :global(.layered-item:focus-visible) { z-index: 6; }
+
+  .showcase :global(.gallery-controls) {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: 2.75rem;
+  }
+  .showcase :global(.gallery-controls button) {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1px solid var(--rule);
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    transition: border-color 180ms ease, background-color 180ms ease;
+  }
+  .showcase :global(.gallery-controls button:hover) {
+    border-color: var(--gold);
+    background: var(--paper-deep);
+  }
+  .showcase :global(.gallery-caption) {
+    flex: 0 1 13rem;
+    min-width: 0;
+    margin: 0;
+    text-align: center;
+    font-family: var(--serif);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+  .showcase :global(.gallery-caption span) {
+    display: inline-block;
+    margin-inline-start: .45rem;
+    color: var(--ink-soft);
+    font: .75rem var(--sans);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 44rem) {
+    .showcase {
+      --stage-height: clamp(16.75rem, 87vw, 27rem);
+      --frame-width: min(74%, 24.75rem);
+      max-width: 38rem;
+      justify-self: center;
+    }
+    .showcase :global(.layered-item.position-1) { transform: translate(-25%, -49%) rotate(3deg) scale(.82); }
+    .showcase :global(.layered-item.position-2) { transform: translate(-73%, -51%) rotate(-4deg) scale(.8); }
+  }
 </style>

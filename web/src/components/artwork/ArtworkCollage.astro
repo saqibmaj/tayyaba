@@ -3,22 +3,27 @@ import ArtworkLightbox from './ArtworkLightbox'
 import {imageDimensions, imageSrcSet, imageUrl} from '../../lib/sanity/image'
 import {formatDimensions} from '../../lib/formatters'
 import type {Artwork} from '../../lib/sanity/types'
-interface Props { artworks: Artwork[] }
-const {artworks} = Astro.props
+interface Props { artworks: Artwork[]; editorial?: boolean }
+const {artworks, editorial = false} = Astro.props
+const ArtworkHeading = editorial ? 'h3' : 'h2'
+const sizes = editorial
+  ? '(max-width: 560px) 92vw, (max-width: 832px) 45vw, 36vw'
+  : '(max-width: 600px) 92vw, (max-width: 1000px) 45vw, 30vw'
 ---
 {artworks.length ? <>
-  <div class="collage">
+  <div class:list={['collage', {editorial}]}>
     {artworks.map((artwork, index) => {
       const src = imageUrl(artwork.primaryImage, 1000)
       const size = imageDimensions(artwork.primaryImage)
-      const dimensions = formatDimensions(artwork.dimensions)
+      const dimensions = editorial ? undefined : formatDimensions(artwork.dimensions)
+      const metadata = [artwork.medium, dimensions, artwork.year].filter(Boolean).join(' · ')
       return <article class="artwork-card">
         <button class="artwork-open" type="button" data-artwork-index={index} aria-label={`Enlarge ${artwork.title}`}>
-          {src ? <img src={src} srcset={imageSrcSet(artwork.primaryImage)} sizes="(max-width: 600px) 92vw, (max-width: 1000px) 45vw, 30vw" width={size?.width} height={size?.height} alt={artwork.primaryImage?.alt || artwork.title} loading="lazy" /> : <span class="image-missing">Image unavailable</span>}
+          {src ? <img src={src} srcset={imageSrcSet(artwork.primaryImage)} sizes={sizes} width={size?.width} height={size?.height} alt={artwork.primaryImage?.alt || artwork.title} loading="lazy" /> : <span class="image-missing">Image unavailable</span>}
         </button>
         <div class="card-meta">
-          <h2>{artwork.title}</h2>
-          <p>{[artwork.medium, dimensions, artwork.year].filter(Boolean).join(' · ')}</p>
+          <ArtworkHeading>{artwork.title}</ArtworkHeading>
+          {metadata && <p>{metadata}</p>}
         </div>
       </article>
     })}
@@ -38,8 +43,31 @@ const {artworks} = Astro.props
   .artwork-open:hover img, .artwork-open:focus-visible img { transform: scale(1.012); }
   .image-missing { min-height: 16rem; display: grid; place-items: center; color: var(--ink-soft); }
   .card-meta { padding-top: 0.8rem; }
-  .card-meta h2 { margin: 0; font-family: var(--serif); font-size: 1.2rem; font-weight: 400; }
+  .card-meta :is(h2, h3) { margin: 0; font-family: var(--serif); font-size: 1.2rem; font-weight: 400; }
   .card-meta p { margin: 0.2rem 0 0; color: var(--ink-soft); font-size: 0.82rem; }
+  .collage.editorial {
+    display: grid;
+    grid-template-columns: minmax(0, 1.16fr) minmax(0, .86fr) minmax(0, 1fr);
+    align-items: start;
+    column-gap: clamp(1rem, 3vw, 3rem);
+    row-gap: var(--space-3);
+    columns: auto;
+  }
+  .editorial .artwork-card { min-width: 0; margin: 0; }
+  .editorial .artwork-card:nth-child(3n + 2) { margin-top: var(--space-3); }
+  .editorial .artwork-card:nth-child(3n) { margin-top: var(--space-2); }
+  .editorial .artwork-open { min-height: 0; border: 0; background: transparent; }
+  .editorial .card-meta { padding-top: 0.65rem; overflow-wrap: anywhere; }
+  .editorial .card-meta h3 { line-height: 1.25; }
+  @media (max-width: 52rem) {
+    .collage.editorial { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .editorial .artwork-card:nth-child(n) { margin-top: 0; }
+    .editorial .artwork-card:nth-child(even) { margin-top: var(--space-2); }
+  }
+  @media (max-width: 35rem) {
+    .collage.editorial { grid-template-columns: minmax(0, 1fr); }
+    .editorial .artwork-card:nth-child(even) { margin-top: 0; }
+  }
   :global(.lightbox) { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(25, 20, 17, 0.97); color: #fff; }
   :global(.lightbox::backdrop) { background: rgba(25, 20, 17, 0.9); }
   :global(.lightbox-shell) { position: relative; width: 100%; height: 100%; display: grid; place-items: center; padding: clamp(4rem, 8vw, 6rem) clamp(1rem, 5vw, 5rem); }

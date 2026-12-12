@@ -1,11 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro'
+import ContactLinks from '../components/layout/ContactLinks.astro'
 import {getProfile, getSettings} from '../lib/content'
 import {imageDimensions, imageSrcSet, imageUrl} from '../lib/sanity/image'
 const [settings, profile] = await Promise.all([getSettings(), getProfile()])
 const portrait = imageUrl(profile?.portrait, 1200)
 const portraitSize = imageDimensions(profile?.portrait)
 const endpoint = import.meta.env.PUBLIC_CONTACT_FORM_ENDPOINT
+const contactIntro = profile?.contactIntro?.replace(/\s*\bPlease email me at[.!]?\s*$/i, '').trim()
 const biography = (profile?.biography || []).filter((block: any) => block?._type === 'block').map((block: any) => (block.children || []).map((child: any) => child.text || '').join(''))
 ---
 <BaseLayout title={`${profile?.pageHeading || 'About'} — ${settings.artistName || 'Tayyaba Majeed'}`} description={profile?.seo?.metaDescription || `About ${settings.artistName || 'Tayyaba Majeed'}.`} seo={profile?.seo} settings={settings}>
@@ -21,13 +23,14 @@ const biography = (profile?.biography || []).filter((block: any) => block?._type
     </div>
   </section>
   <section class="contact container" id="contact" aria-labelledby="contact-heading">
-    <div><p class="eyebrow">Contact</p><h2 id="contact-heading">{profile?.contactHeading || 'Get in touch'}</h2>{profile?.contactIntro && <p>{profile.contactIntro}</p>}</div>
+    <div class="contact-copy">
+      <h2 class="display" id="contact-heading">{profile?.contactHeading || 'Get in Touch'}</h2>
+      {contactIntro && <p>{contactIntro}</p>}
+    </div>
     <div class="contact-details">
-      {settings.contactEmail && <a href={`mailto:${settings.contactEmail}`}>{settings.contactEmail}</a>}
+      <ContactLinks settings={settings} />
       {settings.contactPhone && <a href={`tel:${settings.contactPhone}`}>{settings.contactPhone}</a>}
       {settings.location && <p>{settings.location}</p>}
-      {settings.socialLinks?.map((item) => <a href={item.url} target="_blank" rel="me noopener">{item.label || item.platform}</a>)}
-      {!settings.contactEmail && !settings.contactPhone && !settings.socialLinks?.length && <p>Contact details have not been published yet.</p>}
     </div>
     {endpoint && <form action={endpoint} method="post" data-contact-form>
       <div class="field"><label for="name">Name</label><input id="name" name="name" autocomplete="name" required /></div>
@@ -55,7 +58,9 @@ const biography = (profile?.biography || []).filter((block: any) => block?._type
   </script>}
 </BaseLayout>
 <style>
-  .about { display: grid; grid-template-columns: minmax(20rem, .85fr) minmax(24rem, 1.15fr); gap: clamp(3rem, 9vw, 10rem); align-items: start; padding-block: var(--space-5); }
+  :global(body:has(.about-copy) > .site-header) { border-bottom: 0; }
+  :global(body:has(.about-copy) > footer) { border-top: 0; }
+  .about { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(2rem, 9vw, 10rem); align-items: start; padding-block: var(--space-4); }
   .portrait { position: sticky; top: 2rem; padding: .5rem; border: 1px solid var(--gold); background: #b2955d; }
   .portrait img { display: block; width: 100%; height: auto; }
   .portrait-empty { min-height: 35rem; display: grid; place-items: center; padding: 2rem; background: var(--paper-deep); color: var(--ink-soft); text-align: center; }
@@ -63,9 +68,20 @@ const biography = (profile?.biography || []).filter((block: any) => block?._type
   .statement { font-family: var(--serif); font-size: clamp(1.4rem, 2.4vw, 2.1rem); line-height: 1.35; }
   .biography { max-width: 42rem; }
   .biography p, .content-pending { color: var(--ink-soft); }
-  .contact { display: grid; grid-template-columns: .75fr 1.25fr; gap: clamp(3rem, 8vw, 9rem); padding-block: var(--space-5); border-top: 1px solid var(--rule); }
-  .contact h2 { margin: .6rem 0 1rem; font-family: var(--serif); font-size: clamp(3rem, 6vw, 6rem); font-weight: 400; line-height: .95; }
-  .contact-details { display: flex; flex-direction: column; align-items: flex-start; gap: .6rem; }
+  .contact {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    padding-block: var(--space-3) var(--space-4);
+    border-top: 1px solid var(--rule);
+  }
+  .contact-copy .display { font-size: clamp(2.5rem, 4vw, 3rem); line-height: 1.05; overflow-wrap: anywhere; }
+  .contact-copy p { max-width: 48ch; margin: .75rem 0 0; color: var(--ink-soft); }
+  .contact-details { display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; overflow-wrap: anywhere; }
+  .contact-details > p { margin: 0; }
+  .contact-details :global(a) { max-width: 100%; text-decoration: none; transition: color 180ms ease; }
+  .contact-details :global(a:hover), .contact-details :global(a:focus-visible) { color: var(--burgundy); }
   form { grid-column: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
   .field { display: grid; gap: .35rem; }
   .field.full { grid-column: 1 / -1; }

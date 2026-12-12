@@ -1,0 +1,7 @@
+---
+import CollectionPage from '../components/pages/CollectionPage.astro'
+import {getSelectedWorks, getSettings} from '../lib/content'
+
+const [collection, settings] = await Promise.all([getSelectedWorks(), getSettings()])
+---
+<CollectionPage collection={collection} settings={settings} />

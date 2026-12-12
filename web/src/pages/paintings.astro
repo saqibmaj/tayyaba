@@ -1,7 +1,0 @@
----
-import CollectionPage from '../components/pages/CollectionPage.astro'
-import {getCollections, getSettings} from '../lib/content'
-const [settings, collections] = await Promise.all([getSettings(), getCollections()])
-const collection = collections.find((item) => item.slug === 'paintings' || item.collectionType === 'paintings')
----
-<CollectionPage collection={collection} fallbackTitle="Paintings" settings={settings} description="Paintings by Tayyaba Majeed." />
